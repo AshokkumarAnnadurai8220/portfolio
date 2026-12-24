@@ -37,7 +37,10 @@ export function CaseStudyDetail({ project }: CaseStudyDetailProps) {
           {project.tagline}
         </p>
 
-        <div className="mt-6 rounded-lg bg-slate-900/80 border border-slate-800 p-4 text-xs text-slate-400">
+        <div
+          data-testid="confidentiality-notice"
+          className="mt-6 rounded-lg bg-slate-900/80 border border-slate-800 p-4 text-xs text-slate-400"
+        >
           <strong className="text-slate-300">Integrity & Confidentiality Notice:</strong>{" "}
           {project.confidentialityNote}
         </div>
@@ -79,13 +82,13 @@ export function CaseStudyDetail({ project }: CaseStudyDetailProps) {
 
           <section aria-labelledby="section-challenges">
             <h2 id="section-challenges" className="text-xl font-bold text-white mb-3">
-              Key Challenges & Solutions
+              Challenges & Mitigations
             </h2>
             <div className="space-y-4">
               {project.challengesAndSolutions.map((item, idx) => (
                 <div key={idx} className="p-4 rounded-lg bg-slate-900 border border-slate-800">
                   <h3 className="font-semibold text-rose-400 text-sm mb-1">Challenge: {item.challenge}</h3>
-                  <p className="text-sm text-slate-300">Solution: {item.solution}</p>
+                  <p className="text-sm text-slate-300">Mitigation: {item.solution}</p>
                 </div>
               ))}
             </div>
@@ -93,7 +96,7 @@ export function CaseStudyDetail({ project }: CaseStudyDetailProps) {
 
           <section aria-labelledby="section-implementation">
             <h2 id="section-implementation" className="text-xl font-bold text-white mb-3">
-              Implementation Details
+              Implementation & Technical Depth
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-slate-300">
               {project.implementationDetails.map((detail, idx) => (
@@ -136,7 +139,9 @@ export function CaseStudyDetail({ project }: CaseStudyDetailProps) {
                 <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-slate-800/60">
                   <div className="text-2xl font-bold text-cyan-400">{metric.value}</div>
                   <div className="text-sm text-slate-200 font-medium">{metric.label}</div>
-                  <div className="text-xs text-slate-500 mt-1">Source: {metric.source}</div>
+                  <div className="text-xs text-slate-500 mt-1" data-testid="metric-source">
+                    Source: {metric.source}
+                  </div>
                 </div>
               ))}
             </div>

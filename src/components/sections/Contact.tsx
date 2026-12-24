@@ -29,11 +29,25 @@ export function Contact() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrors({});
 
-    const result = contactSchema.safeParse(formData);
+    const formElement = e.currentTarget;
+    const hpInput = formElement.querySelector<HTMLInputElement>('input[name="honeypot"]');
+    const honeypotVal = (hpInput?.value ?? formData.honeypot) || "";
+    const dataToSubmit: ContactFormData = {
+      ...formData,
+      honeypot: honeypotVal,
+    };
+
+    if (honeypotVal.trim().length > 0) {
+      setStatus("error");
+      setStatusMessage("Spam detection triggered. Submission rejected.");
+      return;
+    }
+
+    const result = contactSchema.safeParse(dataToSubmit);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach((issue) => {
@@ -53,13 +67,13 @@ export function Contact() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(dataToSubmit),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
         setStatus("error");
-        setStatusMessage(data?.error || "Submission failed. Please try again.");
+        setStatusMessage(data?.error || data?.message || "Submission failed. Please try again.");
         return;
       }
 

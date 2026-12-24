@@ -1,72 +1,89 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import Link from "next/link";
 import { useSectionTracker } from "@/hooks/useSectionTracker";
-import { MobileDrawer, NavItem } from "./MobileDrawer";
+import { MobileDrawer } from "./MobileDrawer";
 
-export const DEFAULT_NAV_ITEMS: NavItem[] = [
-  { id: "hero", label: "Hero" },
-  { id: "about", label: "About" },
-  { id: "expertise", label: "Expertise" },
-  { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "ai-architecture", label: "AI Engineering" },
-  { id: "contact", label: "Contact" },
+export interface NavItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export const navItems: NavItem[] = [
+  { id: "hero", label: "Home", href: "#hero" },
+  { id: "about", label: "About", href: "#about" },
+  { id: "expertise", label: "Expertise", href: "#expertise" },
+  { id: "projects", label: "Projects", href: "#projects" },
+  { id: "experience", label: "Experience", href: "#experience" },
+  { id: "ai-architecture", label: "AI Architecture", href: "#ai-architecture" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ];
 
 export function smoothScrollTo(elementId: string) {
   const el = document.getElementById(elementId);
-  if (!el) return;
-  const navHeight = 72;
-  const targetTop = el.getBoundingClientRect().top + window.scrollY - navHeight;
+  if (!el) {
+    if (typeof window !== "undefined") {
+      window.location.href = `/#${elementId}`;
+    }
+    return;
+  }
+  const targetTop = el.getBoundingClientRect().top + window.scrollY;
   window.scrollTo({
     top: Math.max(0, targetTop),
     behavior: "smooth",
   });
 }
 
-export function Navbar({ navItems = DEFAULT_NAV_ITEMS }: { navItems?: NavItem[] }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const sectionIds = useMemo(() => navItems.map((n) => n.id), [navItems]);
-  const activeSection = useSectionTracker(sectionIds, sectionIds[0]);
+export function Navbar() {
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const activeSection = useSectionTracker(
+    navItems.map((item) => item.id),
+    "hero"
+  );
 
-  const handleNavClick = (id: string) => {
-    smoothScrollTo(id);
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("#")) {
+      e.preventDefault();
+      const targetId = href.substring(1);
+      smoothScrollTo(targetId);
+    }
   };
 
   return (
-    <>
-      <header className="fixed top-0 left-0 right-0 z-40 bg-[#0b0f19]/80 backdrop-blur-md border-b border-white/10 h-16 transition-all duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
-          <a
-            href="#hero"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("hero");
-            }}
-            className="text-lg font-bold tracking-tight text-white hover:text-blue-400 transition-colors"
+    <header className="fixed top-0 left-0 right-0 z-50 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo / Brand */}
+          <Link
+            href="/#hero"
+            onClick={(e) => handleLinkClick(e, "#hero")}
+            className="flex items-center gap-2 group font-mono font-bold text-white tracking-wider text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 rounded-md px-1 py-0.5"
+            aria-label="Portfolio Home"
           >
-            Portfolio<span className="text-blue-500">.</span>
-          </a>
+            <span className="h-2 w-2 rounded-full bg-emerald-400 group-hover:scale-125 transition-transform" />
+            <span>DEV.SYS</span>
+          </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2" aria-label="Main Navigation">
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Main Navigation"
+            className="hidden md:flex items-center space-x-1 lg:space-x-2"
+          >
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(item.id);
-                  }}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-blue-500/10 text-blue-400 font-semibold"
-                      : "text-slate-300 hover:text-white hover:bg-white/5"
-                  }`}
+                  href={item.href}
+                  onClick={(e) => handleLinkClick(e, item.href)}
                   aria-current={isActive ? "page" : undefined}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
+                    isActive
+                      ? "text-emerald-400 bg-emerald-500/10 font-semibold"
+                      : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+                  }`}
                 >
                   {item.label}
                 </a>
@@ -74,28 +91,44 @@ export function Navbar({ navItems = DEFAULT_NAV_ITEMS }: { navItems?: NavItem[] 
             })}
           </nav>
 
-          {/* Mobile hamburger button */}
-          <button
-            type="button"
-            className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-slate-300 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-label="Open main menu"
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(true)}
-          >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+          {/* Mobile Hamburger Button */}
+          <div className="flex md:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Open main menu"
+              aria-expanded={mobileDrawerOpen}
+              className="inline-flex items-center justify-center p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-colors"
+            >
+              <svg
+                className="h-6 w-6"
+                stroke="currentColor"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
-      </header>
+      </div>
 
+      {/* Mobile Drawer */}
       <MobileDrawer
-        isOpen={mobileOpen}
+        isOpen={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
         navItems={navItems}
         activeSection={activeSection}
-        onClose={() => setMobileOpen(false)}
-        onSelect={handleNavClick}
+        onSelect={(id: string) => {
+          smoothScrollTo(id);
+        }}
       />
-    </>
+    </header>
   );
 }
