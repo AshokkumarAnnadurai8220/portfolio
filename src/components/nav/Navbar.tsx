@@ -16,7 +16,12 @@ export const DEFAULT_NAV_ITEMS: NavItem[] = [
 
 export function smoothScrollTo(elementId: string) {
   const el = document.getElementById(elementId);
-  if (!el) return;
+  if (!el) {
+    if (typeof window !== "undefined") {
+      window.location.href = `/#${elementId}`;
+    }
+    return;
+  }
   const navHeight = 72;
   const targetTop = el.getBoundingClientRect().top + window.scrollY - navHeight;
   window.scrollTo({
@@ -49,7 +54,6 @@ export function Navbar({ navItems = DEFAULT_NAV_ITEMS }: { navItems?: NavItem[] 
             Portfolio<span className="text-blue-500">.</span>
           </a>
 
-          {/* Desktop nav */}
           <nav className="hidden md:flex items-center space-x-1 lg:space-x-2" aria-label="Main Navigation">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -74,7 +78,6 @@ export function Navbar({ navItems = DEFAULT_NAV_ITEMS }: { navItems?: NavItem[] 
             })}
           </nav>
 
-          {/* Mobile hamburger button */}
           <button
             type="button"
             className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-slate-300 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"

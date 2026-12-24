@@ -26,11 +26,20 @@ test.describe("Navigation responsiveness & section links", () => {
     await expect(drawer).not.toBeVisible();
   });
 
-  test("smooth scroll executes on link click", async ({ page }) => {
+  test("smooth scroll executes on link click within 300ms", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const aboutLink = page.getByRole("navigation", { name: "Main Navigation" }).getByRole("link", { name: "About" });
     await aboutLink.click();
     await page.waitForTimeout(300);
-    expect(true).toBe(true);
+    const scrollY = await page.evaluate(() => window.scrollY);
+    expect(scrollY).toBeGreaterThan(0);
+  });
+
+  test("updates active section highlight dynamically as user scrolls", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const contactSection = page.locator("#contact");
+    await contactSection.scrollIntoViewIfNeeded();
+    const contactLink = page.getByRole("navigation", { name: "Main Navigation" }).getByRole("link", { name: "Contact" });
+    await expect(contactLink).toHaveAttribute("aria-current", "page");
   });
 });

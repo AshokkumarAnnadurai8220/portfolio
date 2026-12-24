@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 export function useSectionTracker(sectionIds: string[], defaultSection?: string) {
   const [activeSection, setActiveSection] = useState<string>(defaultSection || sectionIds[0] || "");
+  const idsKey = sectionIds.join(",");
 
   useEffect(() => {
     if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
@@ -44,7 +45,7 @@ export function useSectionTracker(sectionIds: string[], defaultSection?: string)
     return () => {
       observer.disconnect();
     };
-  }, [sectionIds]);
+  }, [idsKey, defaultSection]);
 
   return activeSection;
 }

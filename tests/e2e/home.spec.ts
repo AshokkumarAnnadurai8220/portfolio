@@ -29,4 +29,15 @@ test.describe("Home Page Integration & Sections", () => {
     await expect(page).toHaveURL("/projects/enterprise-rag-assistant");
     await expect(page.locator("h1")).toContainText("Enterprise Multi-Agent RAG Assistant");
   });
+
+  test("renders AI architecture diagram and explanatory cards", async ({ page }) => {
+    const aiSection = page.locator("section#ai-architecture");
+    await expect(aiSection).toBeVisible();
+    await expect(aiSection.getByTestId("ai-architecture-diagram")).toBeVisible();
+    await expect(aiSection.getByTestId("legend-production")).toBeVisible();
+    await expect(aiSection.getByTestId("legend-conceptual")).toBeVisible();
+    await expect(aiSection.getByTestId("explanation-security")).toBeVisible();
+    await expect(aiSection.getByTestId("explanation-prompt-design")).toBeVisible();
+    await expect(aiSection.getByTestId("explanation-hitl")).toBeVisible();
+  });
 });
