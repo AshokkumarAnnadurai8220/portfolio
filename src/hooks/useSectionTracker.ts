@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export function useSectionTracker(sectionIds: string[], defaultSection?: string) {
+  const pathname = usePathname();
   const [activeSection, setActiveSection] = useState<string>(defaultSection || sectionIds[0] || "");
   const idsKey = sectionIds.join(",");
 
@@ -45,7 +47,7 @@ export function useSectionTracker(sectionIds: string[], defaultSection?: string)
     return () => {
       observer.disconnect();
     };
-  }, [idsKey, defaultSection]);
+  }, [idsKey, defaultSection, pathname]);
 
   return activeSection;
 }

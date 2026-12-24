@@ -28,11 +28,15 @@ test.describe("Navigation responsiveness & section links", () => {
 
   test("smooth scroll executes on link click within 300ms", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    const target = await page.locator("#about").boundingBox();
+    expect(target).not.toBeNull();
     const aboutLink = page.getByRole("navigation", { name: "Main Navigation" }).getByRole("link", { name: "About" });
     await aboutLink.click();
     await page.waitForTimeout(300);
     const scrollY = await page.evaluate(() => window.scrollY);
-    expect(scrollY).toBeGreaterThan(0);
+    if (target) {
+      expect(Math.abs(scrollY - target.y)).toBeLessThan(10);
+    }
   });
 
   test("updates active section highlight dynamically as user scrolls", async ({ page }) => {

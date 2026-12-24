@@ -1,55 +1,66 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { CaseStudyDetail } from "@/components/case-study/CaseStudyDetail";
-import { Badge } from "@/components/case-study/Badge";
-import { PROJECTS } from "@/content/projects/data";
+import { ProjectCaseStudy } from "@/types/project";
 
-describe("Badge Component", () => {
-  it("renders production badge styling and accessible indicator", () => {
-    render(<Badge status="production" />);
-    const badge = screen.getByTestId("badge-production");
-    expect(badge).toBeInTheDocument();
-    expect(badge).toHaveTextContent(/production/i);
-  });
-
-  it("renders experimental badge styling and accessible indicator", () => {
-    render(<Badge status="experimental" />);
-    const badge = screen.getByTestId("badge-experimental");
-    expect(badge).toBeInTheDocument();
-    expect(badge).toHaveTextContent(/experimental/i);
-  });
-});
+const sampleProject: ProjectCaseStudy = {
+  slug: "test-project",
+  title: "Test Case Study",
+  tagline: "Headline description for test",
+  businessContext: "Detailed business problem to solve.",
+  engineerContribution: "Key architectural lead and implementation.",
+  technicalDecisions: [
+    "Choice of Rust: Zero-cost abstractions over slower compile times",
+  ],
+  architectureOverview: "High level diagram description.",
+  challengesAndSolutions: [
+    { challenge: "Cold starts", solution: "Provisioned concurrency" },
+  ],
+  implementationDetails: ["Engineered robust streaming endpoints."],
+  verifiedOutcomes: [
+    { label: "Latency Reduction", value: "45%", source: "CloudWatch Synthetics" },
+  ],
+  features: [
+    { name: "Streaming pipeline", description: "Core data stream", status: "production" },
+    { name: "Predictive caching", description: "ML cache layer", status: "experimental" },
+  ],
+  technologies: ["Rust", "TypeScript"],
+  confidentialityNote: "Client proprietary data has been completely anonymized in accordance with NDA terms.",
+};
 
 describe("CaseStudyDetail Component", () => {
-  const sampleProject = PROJECTS[0];
-
-  it("renders dedicated project view with business context and actual contribution", () => {
+  it("renders all critical case study sections adhering to integrity guidelines", () => {
     render(<CaseStudyDetail project={sampleProject} />);
-    expect(screen.getByRole("heading", { level: 1, name: sampleProject.title })).toBeInTheDocument();
-    expect(screen.getByText(sampleProject.businessContext)).toBeInTheDocument();
-    expect(screen.getByText(sampleProject.engineerContribution)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Test Case Study/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Business Context/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Engineer's Actual Contribution/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Technical Decisions/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Verified Outcomes/i })).toBeInTheDocument();
   });
 
-  it("renders confidentiality notice adhering to case study integrity rules", () => {
+  it("displays confidentiality notice to adhere to case study integrity rules", () => {
     render(<CaseStudyDetail project={sampleProject} />);
-    expect(screen.getByText(/Integrity & Confidentiality Notice:/i)).toBeInTheDocument();
-    expect(screen.getByText(sampleProject.confidentialityNote)).toBeInTheDocument();
+    const notice = screen.getByTestId("confidentiality-notice");
+    expect(notice).toHaveTextContent(/anonymized/i);
+    expect(notice).toHaveTextContent(/Integrity & Confidentiality Notice/i);
   });
 
-  it("displays both production and experimental feature badges clearly", () => {
+  it("renders verified outcomes with attribution sources", () => {
+    render(<CaseStudyDetail project={sampleProject} />);
+    expect(screen.getByText("Latency Reduction")).toBeInTheDocument();
+    expect(screen.getByText("45%")).toBeInTheDocument();
+    const source = screen.getByTestId("metric-source");
+    expect(source).toHaveTextContent(/CloudWatch Synthetics/i);
+  });
+
+  it("visually distinguishes between production features and experimental prototypes", () => {
     render(<CaseStudyDetail project={sampleProject} />);
     const prodBadges = screen.getAllByTestId("badge-production");
     const expBadges = screen.getAllByTestId("badge-experimental");
     expect(prodBadges.length).toBeGreaterThan(0);
     expect(expBadges.length).toBeGreaterThan(0);
-  });
-
-  it("displays verified outcomes with transparent metric sources", () => {
-    render(<CaseStudyDetail project={sampleProject} />);
-    sampleProject.verifiedOutcomes.forEach((outcome) => {
-      expect(screen.getByText(outcome.value)).toBeInTheDocument();
-      expect(screen.getByText(outcome.label)).toBeInTheDocument();
-      expect(screen.getByText((content) => content.includes(outcome.source))).toBeInTheDocument();
-    });
+    expect(prodBadges[0].className).toContain("emerald");
+    expect(expBadges[0].className).toContain("amber");
+    expect(prodBadges[0].className).not.toEqual(expBadges[0].className);
   });
 });

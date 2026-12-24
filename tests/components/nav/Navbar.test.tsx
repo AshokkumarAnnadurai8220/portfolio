@@ -1,51 +1,39 @@
-import { render, screen, fireEvent, act } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { Navbar, smoothScrollTo, DEFAULT_NAV_ITEMS } from "@/components/nav/Navbar";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { Navbar, smoothScrollTo } from "@/components/nav/Navbar";
 
-type ObserverCallback = (entries: IntersectionObserverEntry[]) => void;
-
-let observerCallback: ObserverCallback;
-const mockObserve = vi.fn();
-const mockDisconnect = vi.fn();
-
-beforeEach(() => {
-  vi.stubGlobal(
-    "IntersectionObserver",
-    vi.fn(function (cb: ObserverCallback) {
-      observerCallback = cb;
-      return {
-        observe: mockObserve,
-        disconnect: mockDisconnect,
-        unobserve: vi.fn(),
-      };
-    })
-  );
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+}));
 
 describe("Navbar Component", () => {
-  it("renders all navigation items correctly", () => {
-    render(<Navbar />);
-    DEFAULT_NAV_ITEMS.forEach((item) => {
-      const links = screen.getAllByRole("link", { name: item.label });
-      expect(links.length).toBeGreaterThan(0);
-    });
+  beforeEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("opens and closes the mobile drawer when clicking the toggle button and close button", () => {
+  it("renders desktop navigation links with correct accessible labels", () => {
     render(<Navbar />);
-    const openBtn = screen.getByRole("button", { name: /open main menu/i });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Main Navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Projects" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Contact" })).toBeInTheDocument();
+  });
 
+  it("opens mobile drawer when hamburger toggle is clicked", () => {
+    render(<Navbar />);
+    const openBtn = screen.getByRole("button", { name: "Open main menu" });
     fireEvent.click(openBtn);
-    expect(screen.getByRole("dialog", { name: /mobile navigation/i })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Mobile Navigation" })).toBeInTheDocument();
+  });
 
-    const closeBtn = screen.getByRole("button", { name: /close menu/i });
+  it("closes mobile drawer when close button is clicked", () => {
+    render(<Navbar />);
+    const openBtn = screen.getByRole("button", { name: "Open main menu" });
+    fireEvent.click(openBtn);
+    const closeBtn = screen.getByRole("button", { name: "Close menu" });
     fireEvent.click(closeBtn);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Mobile Navigation" })).not.toBeInTheDocument();
   });
 
   it("smoothScrollTo triggers window.scrollTo with smooth behavior", () => {
@@ -73,29 +61,5 @@ describe("Navbar Component", () => {
     );
 
     document.body.removeChild(div);
-  });
-
-  it("updates active section highlight dynamically via IntersectionObserver", () => {
-    const aboutElem = document.createElement("div");
-    aboutElem.id = "about";
-    document.body.appendChild(aboutElem);
-
-    render(<Navbar />);
-
-    act(() => {
-      observerCallback([
-        {
-          target: aboutElem,
-          isIntersecting: true,
-          intersectionRatio: 0.9,
-        } as unknown as IntersectionObserverEntry,
-      ]);
-    });
-
-    const aboutLinks = screen.getAllByRole("link", { name: "About" });
-    const activeLink = aboutLinks.find((el) => el.getAttribute("aria-current") === "page");
-    expect(activeLink).toBeDefined();
-
-    document.body.removeChild(aboutElem);
   });
 });

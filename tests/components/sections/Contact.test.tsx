@@ -39,6 +39,28 @@ describe("Contact Component", () => {
     expect(screen.getByText(/receipt confirmed/i)).toBeInTheDocument();
   });
 
+  it("displays error message when backend service fails", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ success: false, message: "Submission failed" }),
+    } as Response);
+
+    render(<Contact />);
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: "Alice Smith" } });
+    fireEvent.change(screen.getByLabelText(/^email/i), { target: { value: "alice@example.com" } });
+    fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: "New project" } });
+    fireEvent.change(screen.getByLabelText(/message/i), {
+      target: { value: "This is a detailed inquiry message with enough length." },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("contact-error")).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId("contact-success")).not.toBeInTheDocument();
+  });
+
   it("actively includes hidden honeypot field for spam prevention", () => {
     const { container } = render(<Contact />);
     const honeypot = container.querySelector('input[name="honeypot"]');

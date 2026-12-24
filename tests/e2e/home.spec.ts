@@ -40,4 +40,16 @@ test.describe("Home Page Integration & Sections", () => {
     await expect(aiSection.getByTestId("explanation-prompt-design")).toBeVisible();
     await expect(aiSection.getByTestId("explanation-hitl")).toBeVisible();
   });
+
+  test("renders AI architecture diagram cleanly on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 600 });
+    const aiSection = page.locator("section#ai-architecture");
+    await expect(aiSection).toBeVisible();
+    await expect(aiSection.getByTestId("ai-architecture-diagram")).toBeVisible();
+    await expect(aiSection.getByTestId("legend-production")).toBeVisible();
+    await expect(aiSection.getByTestId("legend-conceptual")).toBeVisible();
+    await expect(aiSection.getByTestId("explanation-security")).toBeVisible();
+    await expect(aiSection.getByTestId("explanation-prompt-design")).toBeVisible();
+    await expect(aiSection.getByTestId("explanation-hitl")).toBeVisible();
+  });
 });

@@ -3,7 +3,7 @@ import { ProjectCaseStudy } from "@/types/project";
 export const PROJECTS: ProjectCaseStudy[] = [
   {
     slug: "enterprise-rag-assistant",
-    title: "Enterprise Knowledge Retrieval Engine",
+    title: "Enterprise Multi-Agent RAG Assistant: Enterprise Knowledge Retrieval Engine",
     tagline: "Scalable hybrid RAG search across 2M+ enterprise documents with sub-second p95 latency.",
     businessContext:
       "Enterprise support and legal teams spent an estimated 14 hours per week manually retrieving compliance policies across fragmented internal wikis and SharePoint repositories.",
