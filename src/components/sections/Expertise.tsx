@@ -86,7 +86,11 @@ export function Expertise() {
               >
                 <div>
                   <div className="flex items-center gap-3 mb-4">
-                    <span className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20" aria-label={`${area.domain} icon`}>
+                    <span
+                      data-testid={`skill-tag-icon-${domainKey}`}
+                      className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20"
+                      aria-label={`${area.domain} icon`}
+                    >
                       {area.icon}
                     </span>
                     <h3 className="text-lg font-semibold text-white">{area.domain}</h3>
@@ -95,7 +99,7 @@ export function Expertise() {
                     {area.skills.map((skill) => (
                       <span
                         key={skill}
-                        data-testid="skill-tag"
+                        data-testid={`skill-tag-${skill.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
                         className="rounded-md border border-slate-700/60 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-200"
                       >
                         {skill}

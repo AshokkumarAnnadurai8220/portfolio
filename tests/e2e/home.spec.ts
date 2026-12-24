@@ -45,7 +45,7 @@ test.describe("Home Page Integration & Sections", () => {
     await primaryCta.click();
     await expect(page).toHaveURL(/#projects/);
     const projectsSection = page.locator("section#projects");
-    await expect(projectsSection).toBeVisible();
+    await expect(projectsSection).toBeInViewport();
   });
 
   test("secondary CTA navigates to contact section", async ({ page }) => {
@@ -53,14 +53,16 @@ test.describe("Home Page Integration & Sections", () => {
     await secondaryCta.click();
     await expect(page).toHaveURL(/#contact/);
     const contactSection = page.locator("section#contact");
-    await expect(contactSection).toBeVisible();
+    await expect(contactSection).toBeInViewport();
   });
 
-  test("Expertise section displays distinct technical domains", async ({ page }) => {
+  test("Expertise section displays distinct technical domains with icons and skill tags", async ({ page }) => {
     const domains = ["Frontend", "Backend", "AI", "Data", "Cloud/DevOps", "Architecture"];
     for (const domain of domains) {
       const heading = page.getByRole("heading", { level: 3, name: domain });
       await expect(heading).toBeVisible();
+      const domainSection = heading.locator("..");
+      await expect(domainSection.locator('[data-testid^="skill-tag-"]').first()).toBeVisible();
     }
   });
 
@@ -71,6 +73,7 @@ test.describe("Home Page Integration & Sections", () => {
     await expect(signatechRole).toContainText("SignaTech");
     await expect(signatechRole).toContainText("Software Engineer");
     await expect(page.locator('[data-testid="experience-duration-signatech"]')).toHaveText("4+ years");
+    await expect(signatechRole.locator("ul > li").first()).toBeVisible();
   });
 
   test("displays featured projects with navigation link to dedicated case study", async ({ page }) => {

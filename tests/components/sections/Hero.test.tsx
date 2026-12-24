@@ -45,13 +45,14 @@ describe("Hero Component", () => {
     expect(secondaryCta).toHaveAttribute("href", "#contact");
   });
 
-  it("renders a secure resume download link serving the approved document", () => {
+  it("renders a secure resume download link with proper href, download, target, and rel attributes", () => {
     render(<Hero />);
     const resumeCta = screen.getByTestId("hero-resume-cta");
     expect(resumeCta).toBeInTheDocument();
     expect(resumeCta).toHaveTextContent("Download Resume");
     expect(resumeCta).toHaveAttribute("href", "/resume.pdf");
-    expect(resumeCta).toHaveAttribute("download");
-    expect(resumeCta).toHaveAttribute("rel", expect.stringContaining("noopener"));
+    expect(resumeCta).toHaveAttribute("download", "Alex_Morgan_Resume.pdf");
+    expect(resumeCta).toHaveAttribute("target", "_blank");
+    expect(resumeCta).toHaveAttribute("rel", "noopener noreferrer");
   });
 });

@@ -53,8 +53,9 @@ export function Hero() {
         <a
           href="/resume.pdf"
           download="Alex_Morgan_Resume.pdf"
-          data-testid="hero-resume-cta"
+          target="_blank"
           rel="noopener noreferrer"
+          data-testid="hero-resume-cta"
           className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-5 py-3 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">

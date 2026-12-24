@@ -91,7 +91,7 @@ export function Experience() {
           >
             Highlighting{" "}
             <span className="font-semibold text-emerald-400">4+ years</span> of
-            production software engineering
+            experience including SignaTech Software Engineer
           </div>
         </div>
 

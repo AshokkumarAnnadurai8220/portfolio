@@ -20,7 +20,7 @@ describe("Expertise Component", () => {
 
   it("renders technical skills as tags for each domain", () => {
     render(<Expertise />);
-    const skillTags = screen.getAllByTestId("skill-tag");
+    const skillTags = screen.getAllByTestId(/^skill-tag-/);
     expect(skillTags.length).toBeGreaterThanOrEqual(20);
 
     SKILL_DOMAINS.forEach((domain) => {

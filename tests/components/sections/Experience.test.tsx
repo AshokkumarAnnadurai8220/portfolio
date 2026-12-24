@@ -27,8 +27,8 @@ describe("Experience Component", () => {
     render(<Experience />);
     const signatechItem = screen.getByTestId("experience-item-signatech");
     expect(signatechItem).toBeInTheDocument();
+    expect(signatechRoleHeading(signatechItem)).toBe("Software Engineer");
     expect(signatechItem).toHaveTextContent("SignaTech");
-    expect(signatechItem).toHaveTextContent("Software Engineer");
     expect(screen.getByTestId("experience-duration-signatech")).toHaveTextContent("4+ years");
   });
 
@@ -48,4 +48,26 @@ describe("Experience Component", () => {
       expect(achList).toHaveTextContent(ach);
     });
   });
+
+  it("verifies all dates and titles follow publication standards", () => {
+    render(<Experience />);
+    EXPERIENCES.forEach((exp) => {
+      // Role title format: verified non-empty string with capitalized words
+      expect(exp.role).toMatch(/^[A-Z][a-zA-Z\s/-]+$/);
+      expect(screen.getByRole("heading", { level: 3, name: exp.role })).toBeInTheDocument();
+
+      // Period format: "YYYY — Present" or "YYYY — YYYY" with en-dash
+      expect(exp.period).toMatch(/^\d{4}\s*[—–-]\s*(\d{4}|Present)$/);
+      expect(screen.getByText(exp.period)).toBeInTheDocument();
+
+      // Company name verified
+      expect(exp.company).toBeTruthy();
+      expect(screen.getByText(exp.company)).toBeInTheDocument();
+    });
+  });
 });
+
+function signatechRoleHeading(element: HTMLElement): string {
+  const h3 = element.querySelector("h3");
+  return h3 ? h3.textContent || "" : "";
+}
