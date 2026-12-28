@@ -27,6 +27,6 @@ test.describe("Home Page Integration & Sections", () => {
     await expect(projectLink).toBeVisible();
     await projectLink.click();
     await expect(page).toHaveURL("/projects/enterprise-rag-assistant");
-    await expect(page.locator("h1")).toContainText("Enterprise Multi-Agent RAG Assistant");
+    await expect(page.locator("h1")).toContainText("Enterprise Knowledge Retrieval Engine");
   });
 });
